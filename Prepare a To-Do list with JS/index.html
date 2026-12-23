@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To‑Do List App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            text-align: center
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px
+        }
+
+        button {
+            padding: 10px 14px;
+            background: #2563eb;
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #888
+        }
+
+        .btn-small {
+            padding: 6px 8px;
+            font-size: 12px;
+            background: #e11d48;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>To‑Do List</h2>
+
+        <div class="input-row">
+            <input type="text" id="taskInput" placeholder="Enter a task..." />
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.textContent = text;
+
+            span.onclick = function () {
+                span.classList.toggle('completed');
+            };
+
+            const del = document.createElement('button');
+            del.textContent = 'Delete';
+            del.className = 'btn-small';
+            del.onclick = function () { li.remove(); };
+
+            li.appendChild(span);
+            li.appendChild(del);
+
+            document.getElementById('taskList').appendChild(li);
+
+            input.value = '';
+        }
+
+        document.getElementById('taskInput')
+            .addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') addTask();
+            });
+    </script>
+</body>
+
+</html>

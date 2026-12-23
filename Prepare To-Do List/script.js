@@ -16,6 +16,6 @@ function createItem(inputItems){
 	myInput.focus()
 }
 
-function deleteElement(ElementToDelete){
-	ElementToDelete.parentElement.remove()
+function deleteElement(ElementToDelete){		
+	ElementToDelete.parentElement.remove()	
 }

@@ -14,6 +14,6 @@ function palindrome(myString){
 		document.write("<div>" + myString + " is not a palindrome <div>")
 	}
 }
-
+var choice = prompt("Enter a string to check if it is a palindrome or not:");
 // invoking function
-palindrome("madam")
+palindrome(choice)

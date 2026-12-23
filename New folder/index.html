@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Random Day Picker</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: lightblue;
+            padding: 30px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        li {
+            list-style: none;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Random Day Picker</h1>
+
+    <h3>Numbers from 1 to 7</h3>
+    <ul id="numberList"></ul>
+
+    <button onclick="pickDay()">Pick Random Number</button>
+
+    <h2 id="result">Your day will appear here!</h2>
+
+    <script>
+        // Array of days
+        let days = [
+            "Sunday", "Monday", "Tuesday",
+            "Wednesday", "Thursday", "Friday",
+            "Saturday"
+        ];
+
+        // Loop to display numbers
+        let list = document.getElementById("numberList");
+
+        for (let i = 1; i <= 7; i++) {
+            let item = document.createElement("li");
+            item.textContent = i;
+            list.appendChild(item);
+        }
+
+        // Pick a random number and show the day
+        function pickDay() {
+            let randomNumber = Math.floor(Math.random() * 7);
+
+            document.getElementById("result").textContent =
+                "Number: " + (randomNumber + 1) +
+                " - Day: " + days[randomNumber];
+        }
+    </script>
+
+</body>
+</html>

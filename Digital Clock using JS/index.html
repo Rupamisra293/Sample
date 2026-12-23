@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Digital Clock</title>
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --accent: #7c3aed;
+            --muted: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.04);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--bg), #071025);
+            color: #e6eef8;
+        }
+
+        .card {
+            width: 360px;
+            max-width: 94vw;
+            background: linear-gradient(180deg, var(--card), #061223);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(6px);
+        }
+
+        .time {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            line-height: 1;
+            color: #fff;
+            text-align: center
+        }
+
+        .seconds {
+            font-size: 20px;
+            font-weight: 600;
+            vertical-align: middle;
+            margin-left: 6px;
+            opacity: 0.9
+        }
+
+        .ampm {
+            font-size: 18px;
+            font-weight: 600;
+            margin-left: 8px;
+            color: var(--muted)
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px
+        }
+
+        .date {
+            font-size: 16px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px
+        }
+
+        button {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: inherit;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .small {
+            font-size: 13px;
+            padding: 6px 10px
+        }
+
+        .footer {
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .theme-btn {
+            background: linear-gradient(90deg, var(--accent), #4f46e5);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: white
+        }
+
+        @media (max-width:420px) {
+            .time {
+                font-size: 48px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card" role="application" aria-label="Digital clock">
+        <div id="timeWrap" style="display:flex;justify-content:center;align-items:baseline;gap:6px">
+            <div id="hours" class="time">00:00</div>
+            <div id="secs" class="seconds">00</div>
+            <div id="ampm" class="ampm">AM</div>
+        </div>
+
+        <div class="row">
+            <div class="date" id="date">Loading date...</div>
+            <div class="controls">
+                <div class="toggle">
+                    <label for="formatToggle" style="font-size:13px;color:var(--muted);">24h</label>
+                    <input id="formatToggle" type="checkbox" aria-label="Toggle 24 hour format" />
+                </div>
+                <button id="themeBtn" class="theme-btn small">Toggle Theme</button>
+            </div>
+        </div>
+
+        <div class="footer">Tip: open this file in a browser. Clock updates every second.</div>
+    </div>
+
+    <script>
+        // Simple digital clock with 12/24 toggle & theme toggle
+        const hoursEl = document.getElementById('hours');
+        const secsEl = document.getElementById('secs');
+        const ampmEl = document.getElementById('ampm');
+        const dateEl = document.getElementById('date');
+        const formatToggle = document.getElementById('formatToggle');
+        const themeBtn = document.getElementById('themeBtn');
+
+        // restore last used format from localStorage
+        const saved24 = localStorage.getItem('clock-24h');
+        if (saved24 !== null) formatToggle.checked = saved24 === '1';
+
+        // theme
+        const darkVars = { '--bg': '#0f1724', '--card': '#0b1220', '--accent': '#7c3aed', '--muted': '#94a3b8' };
+        const lightVars = { '--bg': '#f8fafc', '--card': '#ffffff', '--accent': '#0ea5a4', '--muted': '#475569' };
+        let isDark = true;
+
+        function setTheme(dark) {
+            isDark = !!dark;
+            const map = isDark ? darkVars : lightVars;
+            for (const k in map) document.documentElement.style.setProperty(k, map[k]);
+            // adjust text color for card
+            document.body.style.color = isDark ? '#e6eef8' : '#0b1220';
+            localStorage.setItem('clock-theme-dark', isDark ? '1' : '0');
+        }
+
+        // restore
+        const savedTheme = localStorage.getItem('clock-theme-dark');
+        if (savedTheme !== null) setTheme(savedTheme === '1');
+        themeBtn.addEventListener('click', () => setTheme(!isDark));
+
+        function two(n) { return n.toString().padStart(2, '0'); }
+
+        function updateClock() {
+            const now = new Date();
+            const use24 = formatToggle.checked;
+            let h = now.getHours();
+            const m = now.getMinutes();
+            const s = now.getSeconds();
+
+            let showAMPM = '';
+            if (!use24) {
+                showAMPM = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12; // convert 0 to 12
+            }
+
+            hoursEl.textContent = `${two(h)}:${two(m)}`;
+            secsEl.textContent = two(s);
+            ampmEl.textContent = use24 ? '' : showAMPM;
+
+            // date: Weekday, Month Day, Year
+            const opts = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' };
+            dateEl.textContent = now.toLocaleDateString(undefined, opts);
+        }
+
+        // save preference
+        formatToggle.addEventListener('change', () => localStorage.setItem('clock-24h', formatToggle.checked ? '1' : '0'));
+
+        // update immediately then every 250ms (smooth seconds)
+        updateClock();
+        setInterval(updateClock, 250);
+    </script>
+</body>
+
+</html>
